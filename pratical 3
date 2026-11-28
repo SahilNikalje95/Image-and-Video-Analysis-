@@ -1,0 +1,44 @@
+# Import libraries
+import cv2
+import matplotlib.pyplot as plt
+from google.colab import files
+uploaded = files.upload() # Upload the image
+image_name = next(iter(uploaded))
+image = cv2.imread(image_name) # Read the uploaded image
+gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY) # Convert image to grayscale
+smooth = cv2.GaussianBlur(gray, (5, 5), 0) # Gaussian Blur: smooths the image and reduces noise
+sharpen = cv2.addWeighted(gray, 1.5, smooth, -0.5, 0) # Sharpening: enhances edges and fine details
+sobel_x = cv2.Sobel(gray, cv2.CV_64F, 1, 0, ksize=3) # Sobel X: detects vertical edges
+sobel_y = cv2.Sobel(gray, cv2.CV_64F, 0, 1, ksize=3) # Sobel Y: detects horizontal edges
+sobel = cv2.magnitude(sobel_x, sobel_y) # Combines X and Y edges to obtain overall edge strength
+canny = cv2.Canny(gray, 100, 200) # Canny: detects strong and well-defined edges using multiple stages
+
+# Display results
+plt.figure(figsize=(15, 8))
+plt.subplot(2, 3, 1)
+plt.imshow(gray, cmap="gray")
+plt.title("Original Grayscale")
+plt.axis("off")
+
+plt.subplot(2, 3, 2)
+plt.imshow(smooth, cmap="gray")
+plt.title("Smoothing - Gaussian Blur")
+plt.axis("off")
+
+plt.subplot(2, 3, 3)
+plt.imshow(sharpen, cmap="gray")
+plt.title("Sharpening")
+plt.axis("off")
+
+plt.subplot(2, 3, 4)
+plt.imshow(sobel, cmap="gray")
+plt.title("Sobel Edge Detection")
+plt.axis("off")
+
+plt.subplot(2, 3, 5)
+plt.imshow(canny, cmap="gray")
+plt.title("Canny Edge Detection")
+plt.axis("off")
+
+plt.tight_layout()
+plt.show()
