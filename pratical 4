@@ -1,0 +1,67 @@
+import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+from google.colab import files
+
+
+# 1. Upload & Load Image (Grayscale)
+
+uploaded = files.upload()
+image_name = next(iter(uploaded))
+gray = cv2.imread(image_name, cv2.IMREAD_GRAYSCALE)
+
+
+
+# 2. Fourier Transform (Frequency Domain)
+
+dft = cv2.dft(np.float32(gray), flags=cv2.DFT_COMPLEX_OUTPUT)
+dft_shift = np.fft.fftshift(dft)  # Center low frequencies
+magnitude = cv2.magnitude(dft_shift[:, :, 0], dft_shift[:, :, 1])
+magnitude_spectrum = 20 * np.log(magnitude + 1)  # Log scale for display
+
+
+
+# 3. Binary Image & Artificial Noise
+
+_, binary = cv2.threshold(gray, 127, 255, cv2.THRESH_BINARY)
+
+# Add salt-and-pepper noise (1% white dots, 1% black holes)
+noise = np.random.random(binary.shape)
+noisy = binary.copy()
+noisy[noise < 0.01] = 255
+noisy[noise > 0.99] = 0
+
+
+
+# 4. Morphological Operations
+
+kernel = np.ones((7, 7), np.uint8)
+
+erosion  = cv2.erode(noisy, kernel, iterations=2)           # Shrinks white regions
+dilation = cv2.dilate(noisy, kernel, iterations=2)          # Expands white regions
+opening  = cv2.morphologyEx(noisy, cv2.MORPH_OPEN, kernel)  # Removes white noise
+closing  = cv2.morphologyEx(noisy, cv2.MORPH_CLOSE, kernel) # Fills black holes
+
+
+
+# 5. Display All Results (2x3 Grid)
+
+images = [gray, magnitude_spectrum, erosion, dilation, opening, closing]
+titles = [
+    "Original Grayscale",
+    "Fourier Transform",
+    "Erosion",
+    "Dilation",
+    "Opening - Noise Removal",
+    "Closing - Hole Filling"
+]
+
+plt.figure(figsize=(16, 10))
+for i in range(6):
+    plt.subplot(2, 3, i + 1)
+    plt.imshow(images[i], cmap="gray")
+    plt.title(titles[i])
+    plt.axis("off")
+
+plt.tight_layout()
+plt.show()
