@@ -1,0 +1,81 @@
+import urllib.request
+from PIL import Image, ImageEnhance
+import cv2
+import matplotlib.pyplot as plt
+
+# Helper function to display images cleanly
+def show_images(images, titles, rows, cols):
+    plt.figure(figsize=(15, 4 * rows))
+    for i in range(len(images)):
+        plt.subplot(rows, cols, i + 1)
+        plt.imshow(images[i], cmap="gray")  # cmap is automatically ignored for color images
+        plt.title(titles[i])
+        plt.axis("off")
+    plt.tight_layout()
+    plt.show()
+
+
+# Download Sample Image 
+image_url = "https://upload.wikimedia.org/wikipedia/commons/c/c5/Moraine_Lake_17092005.jpg"
+image_name = "valley_wide.jpg"
+
+opener = urllib.request.build_opener()
+opener.addheaders = [('User-Agent', 'Mozilla/5.0')]
+urllib.request.install_opener(opener)
+urllib.request.urlretrieve(image_url, image_name)
+
+
+
+# 1A: Image Processing using PIL
+
+image = Image.open(image_name)
+w, h = image.size
+print("Original Dimensions:", image.size)
+
+# Crop central 70%
+cropped = image.crop((int(w * 0.15), int(h * 0.15), int(w * 0.85), int(h * 0.85)))
+print("Cropped Dimensions:", cropped.size)
+
+# Convert JPG to PNG
+image.convert("RGB").save("converted_image.png")
+print("Format Conversion: JPG -> PNG completed")
+
+# Adjust Brightness and Contrast
+bright = ImageEnhance.Brightness(image).enhance(1.4)
+contrast = ImageEnhance.Contrast(image).enhance(1.5)
+
+# Display 1A results
+show_images(
+    [image, cropped, bright, contrast],
+    [f"Original - {image.size}", f"Cropped - {cropped.size}", "Brightness", "Contrast"],
+    rows=2, cols=2
+)
+
+
+
+# 1B: Image Processing using OpenCV
+
+cv_img = cv2.imread(image_name)
+h, w = cv_img.shape[:2]
+print("Original Dimensions:", w, "x", h)
+
+# Resize to 400x300
+resized = cv2.resize(cv_img, (400, 300))
+rh, rw = resized.shape[:2]
+print("Resized Dimensions:", rw, "x", rh)
+
+# Convert to Grayscale
+gray = cv2.cvtColor(resized, cv2.COLOR_BGR2GRAY)
+gh, gw = gray.shape
+print("Grayscale Dimensions:", gw, "x", gh)
+
+# Convert BGR to RGB for Matplotlib display
+orig_rgb = cv2.cvtColor(cv_img, cv2.COLOR_BGR2RGB)
+resized_rgb = cv2.cvtColor(resized, cv2.COLOR_BGR2RGB)
+
+# Display 1B results
+show_images(
+    [orig_rgb, resized_rgb, gray],
+    [f"Original - {w}x{h}", f"Resized - {rw}x{rh}", f"Grayscale - {gw}x{gh}"],
+    rows=1, cols=3
+)
