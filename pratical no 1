@@ -79,3 +79,69 @@ show_images(
     [f"Original - {w}x{h}", f"Resized - {rw}x{rh}", f"Grayscale - {gw}x{gh}"],
     rows=1, cols=3
 )
+
+
+
+
+
+from maam pratical 1 
+
+from IPython.utils.py3compat import platform
+
+# import libraries
+from PIL import Image, ImageEnhance
+import matplotlib.pyplot as plt 
+from google.colab import files 
+
+uploaded = files.upload() # upload the image 
+image_name = next(iter(uploaded))
+image = Image.open(image_name)
+
+print("original dimension", image.size)
+
+# crop the central region of the image 
+width, height = image.size
+left = int(width * 0.15)
+top = int(height * 0.15)
+right = int(width * 0.85)
+bottom = int(height * 0.85)
+
+cropped = image.crop((left, top, right, bottom))
+print("cropped dimensions:", cropped.size)
+
+# convert JPG Image to PNG 
+image.convert("RGB").save("converted image.png")
+print("format conversion : JPG -> PNG completed")
+
+# increase image brightness 
+brightness = ImageEnhance.Brightness(image)
+bright_image = brightness.enhance(1.4)
+
+# increase image contrast 
+contrast = ImageEnhance.Contrast(image)
+contrast_image = contrast.enhance(1.5)
+
+# display all results
+plt.figure(figsize=(15, 8))
+
+plt.subplot(2, 2, 1)
+plt.imshow(image)
+plt.title(f"image acquisition : Original - {image.size}")
+plt.axis("off")
+
+plt.subplot(2, 2, 2)
+plt.imshow(cropped)
+plt.title(f"Image Cropping - {cropped.size}")
+plt.axis("off")
+
+plt.subplot(2, 2, 3)
+plt.imshow(bright_image)
+plt.title("Image manipulation : Brightness")
+plt.axis("off")
+
+plt.subplot(2, 2, 4)
+plt.imshow(contrast_image)
+plt.title("Image Manipulation : Contrast")
+plt.axis("off")
+
+plt.show()
