@@ -1,0 +1,41 @@
+import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+# 1. Load image and convert to grayscale
+image_name = "/content/Image sample.docx"
+gray = cv2.imread(image_name, cv2.IMREAD_GRAYSCALE)
+
+# 2. Fourier Transform
+dft = cv2.dft(np.float32(gray), flags=cv2.DFT_COMPLEX_OUTPUT)
+dft_shift = np.fft.fftshift(dft)
+magnitude = cv2.magnitude(dft_shift[:, :, 0], dft_shift[:, :, 1])
+spectrum = 20 * np.log(magnitude + 1)
+
+# 3. Create thresholded image and add noise
+_, binary = cv2.threshold(gray, 127, 255, cv2.THRESH_BINARY)
+noise = np.random.random(binary.shape)
+noisy = binary.copy()
+noisy[noise < 0.01] = 255
+noisy[noise > 0.99] = 0
+
+# 4. Morphological operations
+kernel = np.ones((7, 7), np.uint8)
+erosion = cv2.erode(noisy, kernel)
+dilation = cv2.dilate(noisy, kernel)
+opening = cv2.morphologyEx(noisy, cv2.MORPH_OPEN, kernel)
+closing = cv2.morphologyEx(noisy, cv2.MORPH_CLOSE, kernel)
+
+# 5. Display results
+titles = ["Grayscale", "Fourier Spectrum", "Erosion", "Dilation", "Opening (No Noise)", "Closing (No Holes)"]
+images = [gray, spectrum, erosion, dilation, opening, closing]
+
+plt.figure(figsize=(15, 10))
+for i in range(6):
+    plt.subplot(2, 3, i + 1)
+    plt.imshow(images[i], cmap="gray")
+    plt.title(titles[i])
+    plt.axis("off")
+
+plt.tight_layout()
+plt.show()
