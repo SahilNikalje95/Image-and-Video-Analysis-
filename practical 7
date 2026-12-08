@@ -1,0 +1,48 @@
+# Practical 7: Video Acquisition and Frame Extraction using OpenCV
+import cv2
+import matplotlib.pyplot as plt
+
+# 1. Open the video file
+video_path = "expressway_aerial.mp4"  # Replace with your video path if different
+cap = cv2.VideoCapture(video_path)
+
+if not cap.isOpened():
+    raise FileNotFoundError(f"Could not open '{video_path}'. Check the file name or folder path.")
+
+# 2. Read video properties
+fps = cap.get(cv2.CAP_PROP_FPS)
+total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+duration = total_frames / fps
+
+print("Frame Rate:", round(fps, 2), "FPS")
+print("Total Frames:", total_frames)
+print("Duration:", round(duration, 2), "seconds")
+
+# 3. Extract one frame every 4 seconds
+interval = 4
+frames = []
+times = []
+
+for sec in range(0, int(duration), interval):
+    cap.set(cv2.CAP_PROP_POS_MSEC, sec * 1000)  # Jump to the specified timestamp
+    ret, frame = cap.read()                     # Capture the frame
+    if ret:
+        frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)  # Convert BGR to RGB
+        frames.append(frame)
+        times.append(sec)
+
+cap.release()  # Release the video file
+
+# 4. Display extracted frames
+cols = 3
+rows = (len(frames) + cols - 1) // cols
+
+plt.figure(figsize=(15, 4 * rows))
+for i, frame in enumerate(frames):
+    plt.subplot(rows, cols, i + 1)
+    plt.imshow(frame)
+    plt.title(f"Frame at {times[i]} sec")
+    plt.axis("off")
+
+plt.tight_layout()
+plt.show()
